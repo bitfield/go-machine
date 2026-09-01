@@ -1,0 +1,18 @@
+// Package r8 emulates a simple CPU called the R8.
+package r8
+
+// CPU represents the CPU's state.
+type CPU struct {
+	PC  int
+	Mem [65536]int
+}
+
+// NewCPU returns an initialised [CPU], ready to use.
+func NewCPU() *CPU {
+	return &CPU{}
+}
+
+// Step fetches and executes the next instruction from memory.
+func (cpu *CPU) Step() {
+	cpu.PC++
+}
