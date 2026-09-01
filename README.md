@@ -1,7 +1,9 @@
 # Welcome to the machine
 
-![Gophers floating in space](img/space-gophers.webp)
+This is a Go solution repo for the CPU emulator project exercises in John Arundel's [_Welcome to the Machine_](https://bitfieldconsulting.com/books/welcome-machine).
 
-This repo contains suggested solutions to the challenges in the R8 emulator project, described here:
+[![Welcome to the Machine cover image](img/cover.jpg)](https://bitfieldconsulting.com/books/welcome-machine)
 
-* [Welcome to the machine: emulating a CPU](https://bitfieldconsulting.com/posts/welcome-to-machine)
+You can read the first chapter of the book online here:
+
+* [Emergency in space: emulating a CPU](https://bitfieldconsulting.com/posts/emergency-space)
