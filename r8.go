@@ -3,6 +3,7 @@ package r8
 
 // CPU represents the CPU's state.
 type CPU struct {
+	A   int
 	PC  int
 	Mem [65536]int
 }
