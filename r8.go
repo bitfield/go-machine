@@ -5,7 +5,7 @@ package r8
 type CPU struct {
 	A   byte
 	Mem [65536]int
-	PC  int
+	PC  uint16
 }
 
 // NewCPU returns an initialised [CPU], ready to use.
