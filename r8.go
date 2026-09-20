@@ -4,7 +4,7 @@ package r8
 // CPU represents the CPU's state.
 type CPU struct {
 	A   byte
-	PC  int
+	PC  uint16
 	Mem [65536]int
 }
 
