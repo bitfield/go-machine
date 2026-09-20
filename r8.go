@@ -15,5 +15,9 @@ func NewCPU() *CPU {
 
 // Step fetches and executes the next instruction from memory.
 func (cpu *CPU) Step() {
+	opcode := cpu.Mem[cpu.PC]
 	cpu.PC++
+	if opcode == 48 { // `inc a`
+		cpu.A++
+	}
 }
