@@ -29,6 +29,12 @@ func (cpu *CPU) Fetch() byte {
 	return value
 }
 
+// LoadProgram stores the given program in memory, and sets PC to its starting address.
+func (cpu *CPU) LoadProgram(program []byte) {
+	copy(cpu.Mem[:], program)
+	cpu.PC = 0
+}
+
 // Run runs the CPU until halted.
 func (cpu *CPU) Run() {
 	for cpu.Step() {
