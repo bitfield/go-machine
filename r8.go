@@ -21,6 +21,13 @@ func NewCPU() *CPU {
 	return &CPU{}
 }
 
+// Fetch returns the value at PC, and increments PC.
+func (cpu *CPU) Fetch() byte {
+	value := cpu.Mem[cpu.PC]
+	cpu.PC++
+	return value
+}
+
 // Run runs the CPU until halted.
 func (cpu *CPU) Run() {
 	for cpu.Step() {
@@ -31,8 +38,7 @@ func (cpu *CPU) Run() {
 //
 // It returns `false` if that instruction was `halt`, or `true` otherwise.
 func (cpu *CPU) Step() bool {
-	opcode := cpu.Mem[cpu.PC]
-	cpu.PC++
+	opcode := cpu.Fetch()
 	switch opcode {
 	case OpDEC_A:
 		cpu.A--
@@ -41,8 +47,7 @@ func (cpu *CPU) Step() bool {
 	case OpINC_A:
 		cpu.A++
 	case OpLD_A:
-		operand := cpu.Mem[cpu.PC]
-		cpu.PC++
+		operand := cpu.Fetch()
 		cpu.A = operand
 	}
 	return true
