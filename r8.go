@@ -16,9 +16,10 @@ const (
 
 // CPU represents the CPU's state.
 type CPU struct {
-	A   byte
-	PC  uint16
-	Mem [65536]byte
+	A    byte
+	PC   uint16
+	Mem  [65536]byte
+	Zero bool
 }
 
 // NewCPU returns an initialised [CPU], ready to use.
