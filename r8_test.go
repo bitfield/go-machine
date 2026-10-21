@@ -155,3 +155,17 @@ func TestJmpJumpsToSpecifiedAddress(t *testing.T) {
 		t.Errorf("want PC == 5, got %d", cpu.PC)
 	}
 }
+
+func TestBraAlwaysBranches(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpBRA, 1,
+		r8.OpHALT,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.PC != 4 {
+		t.Errorf("want PC == 4, got %d", cpu.PC)
+	}
+}
