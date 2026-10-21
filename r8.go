@@ -55,15 +55,18 @@ func (cpu *CPU) Step() bool {
 	case OpADD_A:
 		operand := cpu.Fetch()
 		cpu.A += operand
+		cpu.UpdateZero(cpu.A)
 	case OpBRA:
 		displacement := cpu.Fetch()
 		cpu.PC += uint16(displacement)
 	case OpDEC_A:
 		cpu.A--
+		cpu.UpdateZero(cpu.A)
 	case OpHALT:
 		return false
 	case OpINC_A:
 		cpu.A++
+		cpu.UpdateZero(cpu.A)
 	case OpJMP:
 		addr_lo := cpu.Fetch()
 		addr_hi := cpu.Fetch()
@@ -72,6 +75,12 @@ func (cpu *CPU) Step() bool {
 	case OpLD_A:
 		operand := cpu.Fetch()
 		cpu.A = operand
+		cpu.UpdateZero(operand)
 	}
 	return true
+}
+
+// UpdateZero sets or clears the zero flag based on `value`.
+func (cpu *CPU) UpdateZero(value byte) {
+	cpu.Zero = value == 0
 }
