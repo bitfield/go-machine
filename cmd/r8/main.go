@@ -15,9 +15,9 @@ func main() {
 		r8.OpJMP, 2, 0,
 		r8.OpHALT,
 	})
-	fmt.Println("  PC  A Z ")
+	fmt.Println("  PC  A Z NEXT")
 	for {
-		fmt.Printf("%04d %02d %d >", cpu.PC, cpu.A, bit(cpu.Zero))
+		fmt.Printf("%04d %02d %d  %3d >", cpu.PC, cpu.A, bit(cpu.Zero), cpu.Mem[cpu.PC])
 		fmt.Scanln()
 		cpu.Step()
 	}
