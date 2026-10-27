@@ -1,7 +1,10 @@
 // Package r8 emulates a simple CPU called the R8.
 package r8
 
-import "encoding/binary"
+import (
+	"encoding/binary"
+	"fmt"
+)
 
 const (
 	// Opcodes
@@ -13,6 +16,7 @@ const (
 	OpINC_A = 48
 	OpJMP   = 247
 	OpLD_A  = 16
+	OpTRAP  = 249
 )
 
 // CPU represents the CPU's state.
@@ -82,6 +86,12 @@ func (cpu *CPU) Step() bool {
 		operand := cpu.Fetch()
 		cpu.A = operand
 		cpu.UpdateZero(operand)
+		cpu.UpdateZero(cpu.A)
+	case OpTRAP:
+		operand := cpu.Fetch()
+		if operand == 32 {
+			fmt.Printf("%c", cpu.A)
+		}
 	}
 	return true
 }
