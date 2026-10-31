@@ -265,3 +265,31 @@ func TestBeqDoesNotBranchIfZeroFlagClear(t *testing.T) {
 		t.Errorf("want PC == 261, got %d", cpu.PC)
 	}
 }
+
+func TestCmpSetsZeroIfOperandEqual(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 1,
+		r8.OpCMP_A, 1,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if !cpu.Zero {
+		t.Errorf("want zero == true, got false")
+	}
+}
+
+func TestCmpClearsZeroIfOperandNotEqual(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0,
+		r8.OpCMP_A, 1,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.Zero {
+		t.Errorf("want zero == false, got true")
+	}
+}
