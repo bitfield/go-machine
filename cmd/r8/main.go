@@ -9,10 +9,8 @@ import (
 func main() {
 	cpu := r8.NewCPU()
 	cpu.LoadProgram([]byte{
-		r8.OpLD_A, 10,
-		r8.OpDEC_A,
-		r8.OpBEQ, 3,
-		r8.OpJMP, 2, 0,
+		r8.OpLD_A, 65,
+		r8.OpTRAP, 32,
 		r8.OpHALT,
 	})
 	fmt.Println("  PC  A Z NEXT")
