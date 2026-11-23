@@ -134,8 +134,8 @@ func TestRunRunsUntilHalted(t *testing.T) {
 	if cpu.A != 1 {
 		t.Errorf("want A == 1, got %d", cpu.A)
 	}
-	if cpu.PC != 2 {
-		t.Errorf("want PC == 2, got %d", cpu.PC)
+	if cpu.PC != 258 {
+		t.Errorf("want PC == 258, got %d", cpu.PC)
 	}
 }
 
@@ -152,8 +152,8 @@ func TestLdLoadsAccumulator(t *testing.T) {
 	if cpu.A != 5 {
 		t.Errorf("want A == 5, got %d", cpu.A)
 	}
-	if cpu.PC != 3 {
-		t.Errorf("want PC == 3, got %d", cpu.PC)
+	if cpu.PC != 259 {
+		t.Errorf("want PC == 259, got %d", cpu.PC)
 	}
 	if cpu.Zero {
 		t.Errorf("want zero == false, got true")
@@ -186,8 +186,8 @@ func TestAddAddsToAccumulator(t *testing.T) {
 	if cpu.A != 3 {
 		t.Errorf("want A == 3, got %d", cpu.A)
 	}
-	if cpu.PC != 3 {
-		t.Errorf("want PC == 3, got %d", cpu.PC)
+	if cpu.PC != 259 {
+		t.Errorf("want PC == 259, got %d", cpu.PC)
 	}
 	if cpu.Zero {
 		t.Errorf("want zero == false, got true")
@@ -231,8 +231,8 @@ func TestBraAlwaysBranches(t *testing.T) {
 		r8.OpHALT,
 	})
 	cpu.Run()
-	if cpu.PC != 4 {
-		t.Errorf("want PC == 4, got %d", cpu.PC)
+	if cpu.PC != 260 {
+		t.Errorf("want PC == 260, got %d", cpu.PC)
 	}
 }
 
@@ -246,8 +246,8 @@ func TestBeqTakesBranchIfZeroFlagSet(t *testing.T) {
 		r8.OpHALT,
 	})
 	cpu.Run()
-	if cpu.PC != 6 {
-		t.Errorf("want PC == 6, got %d", cpu.PC)
+	if cpu.PC != 262 {
+		t.Errorf("want PC == 262, got %d", cpu.PC)
 	}
 }
 
@@ -261,7 +261,7 @@ func TestBeqDoesNotBranchIfZeroFlagClear(t *testing.T) {
 		r8.OpHALT,
 	})
 	cpu.Run()
-	if cpu.PC != 5 {
-		t.Errorf("want PC == 5, got %d", cpu.PC)
+	if cpu.PC != 261 {
+		t.Errorf("want PC == 261, got %d", cpu.PC)
 	}
 }
