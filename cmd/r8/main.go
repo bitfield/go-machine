@@ -11,6 +11,10 @@ func main() {
 	cpu.LoadProgram([]byte{
 		r8.OpLD_A, 65,
 		r8.OpTRAP, 32,
+		r8.OpCMP_A, 90,
+		r8.OpBEQ, 4,
+		r8.OpINC_A,
+		r8.OpJMP, 2, 1,
 		r8.OpHALT,
 	})
 	fmt.Println("  PC  A Z NEXT")
