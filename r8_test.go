@@ -324,3 +324,16 @@ func TestCmpClearsZeroIfOperandNotEqual(t *testing.T) {
 		t.Errorf("want zero == false, got true")
 	}
 }
+
+func TestSetRegister_SetsGivenRegisterToGivenValue(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.SetRegister(r8.RegA, 1)
+	if cpu.A != 1 {
+		t.Errorf("want A == 1, got %d", cpu.A)
+	}
+	cpu.SetRegister(r8.RegB, 2)
+	if cpu.B != 2 {
+		t.Errorf("want B == 2, got %d", cpu.A)
+	}
+}
