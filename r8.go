@@ -21,6 +21,9 @@ const (
 	OpLD_A  = 16
 	OpLD_B  = 17
 	OpTRAP  = 249
+
+	RegA = 0
+	RegB = 1
 )
 
 // CPU represents the CPU's state.
@@ -52,6 +55,18 @@ func (cpu *CPU) LoadProgram(program []byte) {
 // Run runs the CPU until halted.
 func (cpu *CPU) Run() {
 	for cpu.Step() {
+	}
+}
+
+// SetRegister sets register `reg` to the value `value`.
+func (cpu *CPU) SetRegister(reg byte, value byte) {
+	switch reg {
+	case RegA:
+		cpu.A = value
+	case RegB:
+		cpu.B = value
+	default:
+		panic(fmt.Sprintf("invalid register ID %d", reg))
 	}
 }
 
@@ -97,11 +112,11 @@ func (cpu *CPU) Step() bool {
 		cpu.PC = addr
 	case OpLD_A:
 		operand := cpu.Fetch()
-		cpu.A = operand
+		cpu.SetRegister(RegA, operand)
 		cpu.UpdateZero(operand)
 	case OpLD_B:
 		operand := cpu.Fetch()
-		cpu.B = operand
+		cpu.SetRegister(RegB, operand)
 		cpu.UpdateZero(operand)
 	case OpTRAP:
 		operand := cpu.Fetch()
