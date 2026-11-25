@@ -17,12 +17,13 @@ const (
 	OpINC_A = 48
 	OpJMP   = 247
 	OpLD_A  = 16
+	OpLD_B  = 17
 	OpTRAP  = 249
 )
 
 // CPU represents the CPU's state.
 type CPU struct {
-	A    byte
+	A, B byte
 	PC   uint16
 	Mem  [65536]byte
 	Zero bool
@@ -90,7 +91,10 @@ func (cpu *CPU) Step() bool {
 		operand := cpu.Fetch()
 		cpu.A = operand
 		cpu.UpdateZero(operand)
-		cpu.UpdateZero(cpu.A)
+	case OpLD_B:
+		operand := cpu.Fetch()
+		cpu.B = operand
+		cpu.UpdateZero(operand)
 	case OpTRAP:
 		operand := cpu.Fetch()
 		if operand == 32 {

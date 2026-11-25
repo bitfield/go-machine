@@ -15,6 +15,9 @@ func TestNewCPU_InitialisesCPU(t *testing.T) {
 	if cpu.A != 0 {
 		t.Errorf("after New, want A == 0, got %d", cpu.A)
 	}
+	if cpu.B != 0 {
+		t.Errorf("after New, want B == 0, got %d", cpu.B)
+	}
 	if cpu.Zero {
 		t.Errorf("after New, want zero == false, got true")
 	}
@@ -139,11 +142,12 @@ func TestRunRunsUntilHalted(t *testing.T) {
 	}
 }
 
-func TestLdLoadsAccumulator(t *testing.T) {
+func TestLdLoadsRegister(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
 	cpu.LoadProgram([]byte{
 		r8.OpLD_A, 5,
+		r8.OpLD_B, 6,
 		r8.OpHALT,
 	})
 	cpu.A = 10
@@ -152,8 +156,11 @@ func TestLdLoadsAccumulator(t *testing.T) {
 	if cpu.A != 5 {
 		t.Errorf("want A == 5, got %d", cpu.A)
 	}
-	if cpu.PC != 259 {
-		t.Errorf("want PC == 259, got %d", cpu.PC)
+	if cpu.B != 6 {
+		t.Errorf("want B == 6, got %d", cpu.A)
+	}
+	if cpu.PC != 261 {
+		t.Errorf("want PC == 261, got %d", cpu.PC)
 	}
 	if cpu.Zero {
 		t.Errorf("want zero == false, got true")
@@ -165,6 +172,15 @@ func TestLdSetsZeroFlag(t *testing.T) {
 	cpu := r8.NewCPU()
 	cpu.LoadProgram([]byte{
 		r8.OpLD_A, 0,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if !cpu.Zero {
+		t.Errorf("want zero == true, got false")
+	}
+	cpu.Zero = false
+	cpu.LoadProgram([]byte{
+		r8.OpLD_B, 0,
 		r8.OpHALT,
 	})
 	cpu.Run()
