@@ -40,17 +40,22 @@ func TestStepIncrementsPC(t *testing.T) {
 	}
 }
 
-func TestIncIncrementsA(t *testing.T) {
+func TestIncIncrementsRegister(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
 	cpu.LoadProgram([]byte{
 		r8.OpINC_A,
+		r8.OpINC_B,
 		r8.OpHALT,
 	})
+	cpu.B = 1
 	cpu.Zero = true
 	cpu.Run()
 	if cpu.A != 1 {
 		t.Errorf("want A == 1, got %d", cpu.A)
+	}
+	if cpu.B != 2 {
+		t.Errorf("want B == 2, got %d", cpu.B)
 	}
 	if cpu.Zero {
 		t.Errorf("want zero == false, got true")
@@ -74,7 +79,7 @@ func TestIncWrapsAFrom255To0(t *testing.T) {
 	}
 }
 
-func TestDecDecrementsA(t *testing.T) {
+func TestDecDecrementsRegister(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
 	cpu.A = 1
@@ -86,6 +91,16 @@ func TestDecDecrementsA(t *testing.T) {
 	if cpu.A != 0 {
 		t.Errorf("want A == 0, got %d", cpu.A)
 	}
+	if !cpu.Zero {
+		t.Errorf("want zero == true, got false")
+	}
+	cpu.Zero = false
+	cpu.B = 1
+	cpu.LoadProgram([]byte{
+		r8.OpDEC_B,
+		r8.OpHALT,
+	})
+	cpu.Run()
 	if !cpu.Zero {
 		t.Errorf("want zero == true, got false")
 	}
