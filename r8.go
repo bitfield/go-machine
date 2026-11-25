@@ -13,8 +13,10 @@ const (
 	OpBRA   = 240
 	OpCMP_A = 112
 	OpDEC_A = 64
+	OpDEC_B = 65
 	OpHALT  = 0
 	OpINC_A = 48
+	OpINC_B = 49
 	OpJMP   = 247
 	OpLD_A  = 16
 	OpLD_B  = 17
@@ -77,11 +79,17 @@ func (cpu *CPU) Step() bool {
 	case OpDEC_A:
 		cpu.A--
 		cpu.UpdateZero(cpu.A)
+	case OpDEC_B:
+		cpu.B--
+		cpu.UpdateZero(cpu.B)
 	case OpHALT:
 		return false
 	case OpINC_A:
 		cpu.A++
 		cpu.UpdateZero(cpu.A)
+	case OpINC_B:
+		cpu.B++
+		cpu.UpdateZero(cpu.B)
 	case OpJMP:
 		addr_lo := cpu.Fetch()
 		addr_hi := cpu.Fetch()
