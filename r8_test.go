@@ -204,11 +204,12 @@ func TestLdSetsZeroFlag(t *testing.T) {
 	}
 }
 
-func TestAddAddsToAccumulator(t *testing.T) {
+func TestAddAddsToRegister(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
 	cpu.LoadProgram([]byte{
 		r8.OpADD_A, 2,
+		r8.OpADD_B, 2,
 		r8.OpHALT,
 	})
 	cpu.A = 1
@@ -217,8 +218,11 @@ func TestAddAddsToAccumulator(t *testing.T) {
 	if cpu.A != 3 {
 		t.Errorf("want A == 3, got %d", cpu.A)
 	}
-	if cpu.PC != 259 {
-		t.Errorf("want PC == 259, got %d", cpu.PC)
+	if cpu.B != 2 {
+		t.Errorf("want B == 2, got %d", cpu.B)
+	}
+	if cpu.PC != 261 {
+		t.Errorf("want PC == 261, got %d", cpu.PC)
 	}
 	if cpu.Zero {
 		t.Errorf("want zero == false, got true")
@@ -335,5 +339,20 @@ func TestSetRegister_SetsGivenRegisterToGivenValue(t *testing.T) {
 	cpu.SetRegister(r8.RegB, 2)
 	if cpu.B != 2 {
 		t.Errorf("want B == 2, got %d", cpu.A)
+	}
+}
+
+func TestGetRegister_ReturnsGivenRegisterValue(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.A = 1
+	gotA := cpu.GetRegister(r8.RegA)
+	if gotA != 1 {
+		t.Errorf("want A == 1, got %d", gotA)
+	}
+	cpu.B = 2
+	gotB := cpu.GetRegister(r8.RegB)
+	if gotB != 2 {
+		t.Errorf("want B == 2, got %d", gotB)
 	}
 }
