@@ -9,6 +9,7 @@ import (
 const (
 	// Opcodes
 	OpADD_A = 80
+	OpADD_B = 81
 	OpBEQ   = 241
 	OpBRA   = 240
 	OpCMP_A = 112
@@ -46,6 +47,18 @@ func (cpu *CPU) Fetch() byte {
 	return value
 }
 
+// GetRegister returns the value in register `reg`.
+func (cpu *CPU) GetRegister(reg byte) byte {
+	switch reg {
+	case RegA:
+		return cpu.A
+	case RegB:
+		return cpu.B
+	default:
+		panic(fmt.Sprintf("invalid register ID %d", reg))
+	}
+}
+
 // LoadProgram stores the given program in memory, and sets PC to its starting address.
 func (cpu *CPU) LoadProgram(program []byte) {
 	copy(cpu.Mem[256:], program)
@@ -78,8 +91,16 @@ func (cpu *CPU) Step() bool {
 	switch opcode {
 	case OpADD_A:
 		operand := cpu.Fetch()
-		cpu.A += operand
-		cpu.UpdateZero(cpu.A)
+		value := cpu.GetRegister(RegA)
+		value += operand
+		cpu.SetRegister(RegA, value)
+		cpu.UpdateZero(value)
+	case OpADD_B:
+		operand := cpu.Fetch()
+		value := cpu.GetRegister(RegB)
+		value += operand
+		cpu.SetRegister(RegB, value)
+		cpu.UpdateZero(value)
 	case OpBEQ:
 		displacement := cpu.Fetch()
 		if cpu.Zero {
