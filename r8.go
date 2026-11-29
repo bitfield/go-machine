@@ -152,3 +152,8 @@ func (cpu *CPU) Step() bool {
 func (cpu *CPU) UpdateZero(value byte) {
 	cpu.Zero = value == 0
 }
+
+// Target returns the register ID from the low nibble of `opcode`.
+func Target(opcode byte) byte {
+	return opcode & 0b0000_1111
+}

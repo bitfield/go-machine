@@ -356,3 +356,15 @@ func TestGetRegister_ReturnsGivenRegisterValue(t *testing.T) {
 		t.Errorf("want B == 2, got %d", gotB)
 	}
 }
+
+func TestTargetReturnsTargetRegisterForOpcode(t *testing.T) {
+	t.Parallel()
+	target := r8.Target(r8.OpADD_A)
+	if target != r8.RegA {
+		t.Errorf("want target %d, got %d", r8.RegA, target)
+	}
+	target = r8.Target(r8.OpADD_B)
+	if target != r8.RegB {
+		t.Errorf("want target %d, got %d", r8.RegB, target)
+	}
+}
