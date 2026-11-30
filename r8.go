@@ -13,6 +13,7 @@ const (
 	OpBEQ   = 241
 	OpBRA   = 240
 	OpCMP_A = 112
+	OpCMP_B = 113
 	OpDEC_A = 64
 	OpDEC_B = 65
 	OpHALT  = 0
@@ -104,35 +105,30 @@ func (cpu *CPU) Step() bool {
 	case OpBRA:
 		displacement := cpu.Fetch()
 		cpu.PC += uint16(displacement)
-	case OpCMP_A:
+	case OpCMP_A, OpCMP_B:
 		operand := cpu.Fetch()
-		cpu.Zero = cpu.A == operand
-	case OpDEC_A:
-		cpu.A--
-		cpu.UpdateZero(cpu.A)
-	case OpDEC_B:
-		cpu.B--
-		cpu.UpdateZero(cpu.B)
+		value := cpu.GetRegister(target)
+		cpu.Zero = value == operand
+	case OpDEC_A, OpDEC_B:
+		value := cpu.GetRegister(target)
+		value--
+		cpu.SetRegister(target, value)
+		cpu.UpdateZero(value)
 	case OpHALT:
 		return false
-	case OpINC_A:
-		cpu.A++
-		cpu.UpdateZero(cpu.A)
-	case OpINC_B:
-		cpu.B++
+	case OpINC_A, OpINC_B:
+		value := cpu.GetRegister(target)
+		value++
+		cpu.SetRegister(target, value)
 		cpu.UpdateZero(cpu.B)
 	case OpJMP:
 		addr_lo := cpu.Fetch()
 		addr_hi := cpu.Fetch()
 		addr := binary.LittleEndian.Uint16([]byte{addr_lo, addr_hi})
 		cpu.PC = addr
-	case OpLD_A:
+	case OpLD_A, OpLD_B:
 		operand := cpu.Fetch()
-		cpu.SetRegister(RegA, operand)
-		cpu.UpdateZero(operand)
-	case OpLD_B:
-		operand := cpu.Fetch()
-		cpu.SetRegister(RegB, operand)
+		cpu.SetRegister(target, operand)
 		cpu.UpdateZero(operand)
 	case OpTRAP:
 		operand := cpu.Fetch()
