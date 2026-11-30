@@ -88,18 +88,13 @@ func (cpu *CPU) SetRegister(reg byte, value byte) {
 // It returns `false` if that instruction was `halt`, or `true` otherwise.
 func (cpu *CPU) Step() bool {
 	opcode := cpu.Fetch()
+	target := Target(opcode)
 	switch opcode {
-	case OpADD_A:
+	case OpADD_A, OpADD_B:
 		operand := cpu.Fetch()
-		value := cpu.GetRegister(RegA)
+		value := cpu.GetRegister(target)
 		value += operand
-		cpu.SetRegister(RegA, value)
-		cpu.UpdateZero(value)
-	case OpADD_B:
-		operand := cpu.Fetch()
-		value := cpu.GetRegister(RegB)
-		value += operand
-		cpu.SetRegister(RegB, value)
+		cpu.SetRegister(target, value)
 		cpu.UpdateZero(value)
 	case OpBEQ:
 		displacement := cpu.Fetch()
