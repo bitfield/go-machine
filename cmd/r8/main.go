@@ -2,21 +2,25 @@ package main
 
 import (
 	"fmt"
+	"os"
 
 	r8 "github.com/bitfield/go-machine"
 )
 
+const USAGE = "Usage: r8 FILE"
+
 func main() {
+	if len(os.Args) < 2 {
+		fmt.Println(USAGE)
+		return
+	}
+	program, err := os.ReadFile(os.Args[1])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	cpu := r8.NewCPU()
-	cpu.LoadProgram([]byte{
-		r8.OpLD_A, 65,
-		r8.OpLD_B, 10,
-		r8.OpTRAP, 32,
-		r8.OpDEC_B,
-		r8.OpBEQ, 3,
-		r8.OpJMP, 4, 0,
-		r8.OpHALT,
-	})
+	cpu.LoadProgram(program)
 	fmt.Println("  PC  A  B Z NEXT")
 	var cmd string
 	for {
