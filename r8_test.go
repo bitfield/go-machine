@@ -301,6 +301,36 @@ func TestBeqDoesNotBranchIfZeroFlagClear(t *testing.T) {
 	}
 }
 
+func TestBneTakesBranchIfZeroFlagClear(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0x01,
+		r8.OpBNE, 0x01,
+		r8.OpHALT,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.PC != 0x0106 {
+		t.Errorf("want PC == 0x0106, got 0x%04X", cpu.PC)
+	}
+}
+
+func TestBneDoesNotBranchIfZeroFlagSet(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0x00,
+		r8.OpBNE, 0x01,
+		r8.OpHALT,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.PC != 0x0105 {
+		t.Errorf("want PC == 0x0105, got 0x%04X", cpu.PC)
+	}
+}
+
 func TestCmpSetsZeroIfOperandEqual(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()

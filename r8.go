@@ -11,6 +11,7 @@ const (
 	OpADD_A = 80
 	OpADD_B = 81
 	OpBEQ   = 241
+	OpBNE   = 0xF2
 	OpBRA   = 240
 	OpCMP_A = 112
 	OpCMP_B = 113
@@ -100,6 +101,11 @@ func (cpu *CPU) Step() bool {
 	case OpBEQ:
 		displacement := cpu.Fetch()
 		if cpu.Zero {
+			cpu.PC += uint16(displacement)
+		}
+	case OpBNE:
+		displacement := cpu.Fetch()
+		if !cpu.Zero {
 			cpu.PC += uint16(displacement)
 		}
 	case OpBRA:
