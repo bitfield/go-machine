@@ -24,7 +24,7 @@ func main() {
 	fmt.Println("  PC  A  B Z NEXT")
 	var cmd string
 	for {
-		fmt.Printf("%04d %02d %02d %d  %3d >", cpu.PC, cpu.A, cpu.B, bit(cpu.Zero), cpu.Mem[cpu.PC])
+		fmt.Printf("%04X %02X %02X %d   %02X >", cpu.PC, cpu.A, cpu.B, bit(cpu.Zero), cpu.Mem[cpu.PC])
 		fmt.Scanln(&cmd)
 		if cmd == "g" {
 			cpu.Run()
