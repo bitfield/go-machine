@@ -271,6 +271,21 @@ func TestBraAlwaysBranches(t *testing.T) {
 	}
 }
 
+func TestBranchesAllowNegativeDisplacement(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpBRA, 0x01,
+		r8.OpHALT,
+		r8.OpBRA, 0xFD,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.PC != 0x0103 {
+		t.Errorf("want PC == 0x0103, got 0x%04X", cpu.PC)
+	}
+}
+
 func TestBeqTakesBranchIfZeroFlagSet(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()

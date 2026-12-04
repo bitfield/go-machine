@@ -42,6 +42,11 @@ func NewCPU() *CPU {
 	return &CPU{}
 }
 
+// Branch adjusts PC by the given (signed) displacement.
+func (cpu *CPU) Branch(displacement byte) {
+	cpu.PC += uint16(int8(displacement))
+}
+
 // Fetch returns the value at PC, and increments PC.
 func (cpu *CPU) Fetch() byte {
 	value := cpu.Mem[cpu.PC]
@@ -101,16 +106,16 @@ func (cpu *CPU) Step() bool {
 	case OpBEQ:
 		displacement := cpu.Fetch()
 		if cpu.Zero {
-			cpu.PC += uint16(displacement)
+			cpu.Branch(displacement)
 		}
 	case OpBNE:
 		displacement := cpu.Fetch()
 		if !cpu.Zero {
-			cpu.PC += uint16(displacement)
+			cpu.Branch(displacement)
 		}
 	case OpBRA:
 		displacement := cpu.Fetch()
-		cpu.PC += uint16(displacement)
+		cpu.Branch(displacement)
 	case OpCMP_A, OpCMP_B:
 		operand := cpu.Fetch()
 		value := cpu.GetRegister(target)
