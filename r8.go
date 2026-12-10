@@ -13,6 +13,7 @@ const (
 	OpBEQ   = 241
 	OpBNE   = 0xF2
 	OpBRA   = 240
+	OpCLC   = 0x04
 	OpCMP_A = 112
 	OpCMP_B = 113
 	OpDEC_A = 64
@@ -23,6 +24,7 @@ const (
 	OpJMP   = 247
 	OpLD_A  = 16
 	OpLD_B  = 17
+	OpSEC   = 0x03
 	OpTRAP  = 249
 
 	RegA = 0
@@ -119,6 +121,8 @@ func (cpu *CPU) Step() bool {
 	case OpBRA:
 		displacement := cpu.Fetch()
 		cpu.Branch(displacement)
+	case OpCLC:
+		cpu.Carry = false
 	case OpCMP_A, OpCMP_B:
 		operand := cpu.Fetch()
 		value := cpu.GetRegister(target)
@@ -144,6 +148,8 @@ func (cpu *CPU) Step() bool {
 		operand := cpu.Fetch()
 		cpu.SetRegister(target, operand)
 		cpu.UpdateZero(operand)
+	case OpSEC:
+		cpu.Carry = true
 	case OpTRAP:
 		operand := cpu.Fetch()
 		if operand == 32 {

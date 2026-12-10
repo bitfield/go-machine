@@ -474,3 +474,30 @@ func TestTargetReturnsTargetRegisterForOpcode(t *testing.T) {
 		t.Errorf("want target %d, got %d", r8.RegB, target)
 	}
 }
+
+func TestSecSetsCarry(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpSEC,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if !cpu.Carry {
+		t.Errorf("carry not set")
+	}
+}
+
+func TestClcClearsCarry(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpCLC,
+		r8.OpHALT,
+	})
+	cpu.Carry = true
+	cpu.Run()
+	if cpu.Carry {
+		t.Errorf("carry not cleared")
+	}
+}
