@@ -25,6 +25,8 @@ const (
 	OpLD_A  = 16
 	OpLD_B  = 17
 	OpSEC   = 0x03
+	OpSUB_A = 0x60
+	OpSUB_B = 0x61
 	OpTRAP  = 249
 
 	RegA = 0
@@ -150,6 +152,12 @@ func (cpu *CPU) Step() bool {
 		cpu.UpdateZero(operand)
 	case OpSEC:
 		cpu.Carry = true
+	case OpSUB_A, OpSUB_B:
+		operand := cpu.Fetch()
+		value := cpu.GetRegister(target)
+		value -= operand
+		cpu.SetRegister(target, value)
+		cpu.UpdateZero(value)
 	case OpTRAP:
 		operand := cpu.Fetch()
 		if operand == 32 {

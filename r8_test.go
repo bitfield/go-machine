@@ -304,6 +304,48 @@ func TestAddIncludesCarry(t *testing.T) {
 	}
 }
 
+func TestSubSubtractsFromRegister(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0x05,
+		r8.OpSUB_A, 0x01,
+		r8.OpLD_B, 0x01,
+		r8.OpSUB_B, 0x05,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.A != 0x04 {
+		t.Errorf("want A == 0x04, got 0x%02X", cpu.A)
+	}
+	if cpu.B != 0xFC {
+		t.Errorf("want B == 0xFC, got 0x%02X", cpu.B)
+	}
+}
+
+func TestSubUpdatesZeroFlag(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0x01,
+		r8.OpSUB_A, 0x01,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if !cpu.Zero {
+		t.Errorf("zero not set")
+	}
+	cpu.LoadProgram([]byte{
+		r8.OpLD_B, 0x00,
+		r8.OpSUB_B, 0x01,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.Zero {
+		t.Errorf("zero not cleared")
+	}
+}
+
 func TestJmpJumpsToSpecifiedAddress(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
