@@ -101,7 +101,7 @@ func (cpu *CPU) Step() bool {
 	case OpADD_A, OpADD_B:
 		operand := cpu.Fetch()
 		value := cpu.GetRegister(target)
-		result16 := uint16(value) + uint16(operand)
+		result16 := uint16(value) + uint16(operand) + uint16(Bit(cpu.Carry))
 		value = byte(result16)
 		cpu.SetRegister(target, value)
 		cpu.UpdateZero(value)
@@ -156,6 +156,14 @@ func (cpu *CPU) Step() bool {
 // UpdateZero sets or clears the zero flag based on `value`.
 func (cpu *CPU) UpdateZero(value byte) {
 	cpu.Zero = value == 0
+}
+
+// Bit returns the byte value of `value`.
+func Bit(value bool) uint8 {
+	if value {
+		return 1
+	}
+	return 0
 }
 
 // Target returns the register ID from the low nibble of `opcode`.

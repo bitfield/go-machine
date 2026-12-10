@@ -24,7 +24,7 @@ func main() {
 	fmt.Println("  PC  A  B ZC NEXT")
 	var cmd string
 	for {
-		fmt.Printf("%04X %02X %02X %d%d   %02X >", cpu.PC, cpu.A, cpu.B, bit(cpu.Zero), bit(cpu.Carry), cpu.Mem[cpu.PC])
+		fmt.Printf("%04X %02X %02X %d%d   %02X >", cpu.PC, cpu.A, cpu.B, r8.Bit(cpu.Zero), r8.Bit(cpu.Carry), cpu.Mem[cpu.PC])
 		fmt.Scanln(&cmd)
 		if cmd == "g" {
 			cpu.Run()
@@ -32,11 +32,4 @@ func main() {
 			cpu.Step()
 		}
 	}
-}
-
-func bit(value bool) uint8 {
-	if value {
-		return 1
-	}
-	return 0
 }

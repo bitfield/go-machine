@@ -217,7 +217,6 @@ func TestAddAddsToRegister(t *testing.T) {
 	})
 	cpu.A = 1
 	cpu.Zero = true
-	cpu.Carry = true
 	cpu.Run()
 	if cpu.A != 3 {
 		t.Errorf("want A == 3, got %d", cpu.A)
@@ -247,6 +246,58 @@ func TestAddSetsZeroAndCarryFlags(t *testing.T) {
 	cpu.Run()
 	if !cpu.Zero {
 		t.Errorf("want zero == true, got false")
+	}
+	if !cpu.Carry {
+		t.Errorf("want carry == true, got false")
+	}
+}
+
+func TestAddIncludesCarry(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0x00,
+		r8.OpADD_A, 0x01,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.A != 1 {
+		t.Errorf("want A == 1, got %d", cpu.A)
+	}
+	if cpu.Carry {
+		t.Errorf("want carry == false, got true")
+	}
+	cpu.PC = 0x0100
+	cpu.Carry = true
+	cpu.Run()
+	if cpu.A != 2 {
+		t.Errorf("want A == 2, got %d", cpu.A)
+	}
+	if cpu.Carry {
+		t.Errorf("want carry == false, got true")
+	}
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0xFF,
+		r8.OpADD_A, 0x01,
+		r8.OpHALT,
+	})
+	cpu.Carry = false
+	cpu.Run()
+	if cpu.A != 0 {
+		t.Errorf("want A == 0, got %d", cpu.A)
+	}
+	if !cpu.Carry {
+		t.Errorf("want carry == true, got false")
+	}
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0xFF,
+		r8.OpADD_A, 0x00,
+		r8.OpHALT,
+	})
+	cpu.Carry = true
+	cpu.Run()
+	if cpu.A != 0 {
+		t.Errorf("want A == 0, got %d", cpu.A)
 	}
 	if !cpu.Carry {
 		t.Errorf("want carry == true, got false")
