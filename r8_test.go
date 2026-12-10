@@ -21,6 +21,9 @@ func TestNewCPU_InitialisesCPU(t *testing.T) {
 	if cpu.Zero {
 		t.Errorf("after New, want zero == false, got true")
 	}
+	if cpu.Carry {
+		t.Errorf("after New, want carry == false, got true")
+	}
 	got := cpu.Mem[0]
 	if got != 0 {
 		t.Errorf("after New, want Mem[0] == 0, got %d", got)
@@ -214,6 +217,7 @@ func TestAddAddsToRegister(t *testing.T) {
 	})
 	cpu.A = 1
 	cpu.Zero = true
+	cpu.Carry = true
 	cpu.Run()
 	if cpu.A != 3 {
 		t.Errorf("want A == 3, got %d", cpu.A)
@@ -227,9 +231,12 @@ func TestAddAddsToRegister(t *testing.T) {
 	if cpu.Zero {
 		t.Errorf("want zero == false, got true")
 	}
+	if cpu.Carry {
+		t.Errorf("want carry == false, got true")
+	}
 }
 
-func TestAddSetsZeroFlag(t *testing.T) {
+func TestAddSetsZeroAndCarryFlags(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
 	cpu.A = 1
@@ -240,6 +247,9 @@ func TestAddSetsZeroFlag(t *testing.T) {
 	cpu.Run()
 	if !cpu.Zero {
 		t.Errorf("want zero == true, got false")
+	}
+	if !cpu.Carry {
+		t.Errorf("want carry == true, got false")
 	}
 }
 

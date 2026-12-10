@@ -31,10 +31,11 @@ const (
 
 // CPU represents the CPU's state.
 type CPU struct {
-	A, B byte
-	Mem  [65536]byte
-	PC   uint16
-	Zero bool
+	A, B  byte
+	Carry bool
+	Mem   [65536]byte
+	PC    uint16
+	Zero  bool
 }
 
 // NewCPU returns an initialised [CPU], ready to use.
@@ -100,9 +101,11 @@ func (cpu *CPU) Step() bool {
 	case OpADD_A, OpADD_B:
 		operand := cpu.Fetch()
 		value := cpu.GetRegister(target)
-		value += operand
+		result16 := uint16(value) + uint16(operand)
+		value = byte(result16)
 		cpu.SetRegister(target, value)
 		cpu.UpdateZero(value)
+		cpu.Carry = result16 > 255
 	case OpBEQ:
 		displacement := cpu.Fetch()
 		if cpu.Zero {
