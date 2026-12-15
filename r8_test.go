@@ -360,6 +360,37 @@ func TestSubUpdatesZeroAndCarryFlags(t *testing.T) {
 	}
 }
 
+func TestSubIncludesBorrow(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0x05,
+		r8.OpCLC,
+		r8.OpSUB_A, 0x01,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.A != 0x03 {
+		t.Errorf("want A == 0x03, got 0x%02X", cpu.A)
+	}
+	if !cpu.Carry {
+		t.Errorf("want carry == true, got false")
+	}
+	cpu.LoadProgram([]byte{
+		r8.OpLD_B, 0x00,
+		r8.OpCLC,
+		r8.OpSUB_B, 0x01,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.B != 0xFE {
+		t.Errorf("want B == 0xFE, got 0x%02X", cpu.B)
+	}
+	if cpu.Carry {
+		t.Errorf("want carry == false, got true")
+	}
+}
+
 func TestJmpJumpsToSpecifiedAddress(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
