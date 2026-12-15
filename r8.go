@@ -155,7 +155,7 @@ func (cpu *CPU) Step() bool {
 	case OpSUB_A, OpSUB_B:
 		operand := cpu.Fetch()
 		value := cpu.GetRegister(target)
-		result16 := uint16(value) - uint16(operand)
+		result16 := uint16(value) - uint16(operand) - uint16(Bit(!cpu.Carry))
 		value = byte(result16)
 		cpu.SetRegister(target, value)
 		cpu.UpdateZero(value)
