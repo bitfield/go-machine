@@ -278,6 +278,7 @@ func TestAddIncludesCarry(t *testing.T) {
 	}
 	cpu.LoadProgram([]byte{
 		r8.OpLD_A, 0xFF,
+		r8.OpCLC,
 		r8.OpADD_A, 0x01,
 		r8.OpHALT,
 	})
@@ -309,8 +310,10 @@ func TestSubSubtractsFromRegister(t *testing.T) {
 	cpu := r8.NewCPU()
 	cpu.LoadProgram([]byte{
 		r8.OpLD_A, 0x05,
+		r8.OpSEC,
 		r8.OpSUB_A, 0x01,
 		r8.OpLD_B, 0x01,
+		r8.OpSEC,
 		r8.OpSUB_B, 0x05,
 		r8.OpHALT,
 	})
@@ -321,13 +324,17 @@ func TestSubSubtractsFromRegister(t *testing.T) {
 	if cpu.B != 0xFC {
 		t.Errorf("want B == 0xFC, got 0x%02X", cpu.B)
 	}
+	if cpu.Carry {
+		t.Errorf("want carry == false, got true")
+	}
 }
 
-func TestSubUpdatesZeroFlag(t *testing.T) {
+func TestSubUpdatesZeroAndCarryFlags(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
 	cpu.LoadProgram([]byte{
 		r8.OpLD_A, 0x01,
+		r8.OpSEC,
 		r8.OpSUB_A, 0x01,
 		r8.OpHALT,
 	})
@@ -335,14 +342,21 @@ func TestSubUpdatesZeroFlag(t *testing.T) {
 	if !cpu.Zero {
 		t.Errorf("zero not set")
 	}
+	if !cpu.Carry {
+		t.Errorf("want carry == true, got false")
+	}
 	cpu.LoadProgram([]byte{
 		r8.OpLD_B, 0x00,
+		r8.OpSEC,
 		r8.OpSUB_B, 0x01,
 		r8.OpHALT,
 	})
 	cpu.Run()
 	if cpu.Zero {
 		t.Errorf("zero not cleared")
+	}
+	if cpu.Carry {
+		t.Errorf("want carry == false, got true")
 	}
 }
 

@@ -155,9 +155,11 @@ func (cpu *CPU) Step() bool {
 	case OpSUB_A, OpSUB_B:
 		operand := cpu.Fetch()
 		value := cpu.GetRegister(target)
-		value -= operand
+		result16 := uint16(value) - uint16(operand)
+		value = byte(result16)
 		cpu.SetRegister(target, value)
 		cpu.UpdateZero(value)
+		cpu.Carry = result16 <= 255
 	case OpTRAP:
 		operand := cpu.Fetch()
 		if operand == 32 {
