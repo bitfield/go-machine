@@ -494,7 +494,7 @@ func TestBneDoesNotBranchIfZeroFlagSet(t *testing.T) {
 	}
 }
 
-func TestCmpSetsZeroIfOperandEqual(t *testing.T) {
+func TestCmpUpdatesZeroFlag(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
 	cpu.LoadProgram([]byte{
@@ -506,11 +506,6 @@ func TestCmpSetsZeroIfOperandEqual(t *testing.T) {
 	if !cpu.Zero {
 		t.Errorf("want zero == true, got false")
 	}
-}
-
-func TestCmpClearsZeroIfOperandNotEqual(t *testing.T) {
-	t.Parallel()
-	cpu := r8.NewCPU()
 	cpu.LoadProgram([]byte{
 		r8.OpLD_A, 0,
 		r8.OpCMP_A, 1,
@@ -519,6 +514,39 @@ func TestCmpClearsZeroIfOperandNotEqual(t *testing.T) {
 	cpu.Run()
 	if cpu.Zero {
 		t.Errorf("want zero == false, got true")
+	}
+}
+
+func TestCmpUpdatesCarryFlag(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 1,
+		r8.OpCMP_A, 0,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if !cpu.Carry {
+		t.Errorf("want carry == true, got false")
+	}
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 1,
+		r8.OpCMP_A, 1,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if !cpu.Carry {
+		t.Errorf("want carry == true, got false")
+	}
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0,
+		r8.OpCMP_A, 1,
+		r8.OpHALT,
+	})
+	cpu.Carry = true
+	cpu.Run()
+	if cpu.Carry {
+		t.Errorf("want carry == false, got true")
 	}
 }
 

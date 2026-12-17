@@ -128,7 +128,10 @@ func (cpu *CPU) Step() bool {
 	case OpCMP_A, OpCMP_B:
 		operand := cpu.Fetch()
 		value := cpu.GetRegister(target)
-		cpu.Zero = value == operand
+		result16 := uint16(value) - uint16(operand)
+		value = byte(result16)
+		cpu.UpdateZero(value)
+		cpu.Carry = result16 <= 255
 	case OpDEC_A, OpDEC_B:
 		value := cpu.GetRegister(target)
 		value--
