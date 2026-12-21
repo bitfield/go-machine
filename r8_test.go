@@ -676,3 +676,26 @@ func TestClcClearsCarry(t *testing.T) {
 		t.Errorf("carry not cleared")
 	}
 }
+
+func TestAndMasksRegister(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0xF4,
+		r8.OpAND_A, 0x0F,
+		r8.OpLD_B, 0xC1,
+		r8.OpCMP_B, 0xC1, // Z=1
+		r8.OpAND_B, 0x8F,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.A != 0x04 {
+		t.Errorf("want A == 0x04, got 0x%02X", cpu.A)
+	}
+	if cpu.B != 0x81 {
+		t.Errorf("want B == 0x81, got 0x%02X", cpu.B)
+	}
+	if cpu.Zero {
+		t.Errorf("zero not cleared")
+	}
+}

@@ -10,6 +10,8 @@ const (
 	// Opcodes
 	OpADD_A = 80
 	OpADD_B = 81
+	OpAND_A = 0x80
+	OpAND_B = 0x81
 	OpBCC   = 0xF4
 	OpBCS   = 0xF3
 	OpBEQ   = 241
@@ -112,6 +114,12 @@ func (cpu *CPU) Step() bool {
 		cpu.SetRegister(target, value)
 		cpu.UpdateZero(value)
 		cpu.Carry = result16 > 255
+	case OpAND_A, OpAND_B:
+		operand := cpu.Fetch()
+		value := cpu.GetRegister(target)
+		value &= operand
+		cpu.SetRegister(target, value)
+		cpu.UpdateZero(value)
 	case OpBCC:
 		displacement := cpu.Fetch()
 		if !cpu.Carry {
