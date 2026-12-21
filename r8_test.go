@@ -494,6 +494,66 @@ func TestBneDoesNotBranchIfZeroFlagSet(t *testing.T) {
 	}
 }
 
+func TestBcsTakesBranchIfCarryFlagSet(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpSEC,
+		r8.OpBCS, 0x01,
+		r8.OpHALT,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.PC != 0x0105 {
+		t.Errorf("want PC == 0x0105, got 0x%04X", cpu.PC)
+	}
+}
+
+func TestBcsDoesNotBranchIfCarryFlagClear(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpCLC,
+		r8.OpBCS, 0x01,
+		r8.OpHALT,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.PC != 0x0104 {
+		t.Errorf("want PC == 0x0104, got 0x%04X", cpu.PC)
+	}
+}
+
+func TestBccTakesBranchIfCarryFlagClear(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpCLC,
+		r8.OpBCC, 0x01,
+		r8.OpHALT,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.PC != 0x0105 {
+		t.Errorf("want PC == 0x0105, got 0x%04X", cpu.PC)
+	}
+}
+
+func TestBccDoesNotBranchIfCarryFlagSet(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpSEC,
+		r8.OpBCC, 0x01,
+		r8.OpHALT,
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.PC != 0x0104 {
+		t.Errorf("want PC == 0x0104, got 0x%04X", cpu.PC)
+	}
+}
+
 func TestCmpUpdatesZeroFlag(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
