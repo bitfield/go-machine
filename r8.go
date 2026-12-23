@@ -8,30 +8,31 @@ import (
 
 const (
 	// Opcodes
-	OpADD_A = 80
-	OpADD_B = 81
-	OpAND_A = 0x80
-	OpAND_B = 0x81
-	OpBCC   = 0xF4
-	OpBCS   = 0xF3
-	OpBEQ   = 241
-	OpBNE   = 0xF2
-	OpBRA   = 240
-	OpCLC   = 0x04
-	OpCMP_A = 112
-	OpCMP_B = 113
-	OpDEC_A = 64
-	OpDEC_B = 65
-	OpHALT  = 0
-	OpINC_A = 48
-	OpINC_B = 49
-	OpJMP   = 247
-	OpLD_A  = 16
-	OpLD_B  = 17
-	OpSEC   = 0x03
-	OpSUB_A = 0x60
-	OpSUB_B = 0x61
-	OpTRAP  = 249
+	OpADD_A   = 80
+	OpADD_B   = 81
+	OpAND_A   = 0x80
+	OpAND_B   = 0x81
+	OpBCC     = 0xF4
+	OpBCS     = 0xF3
+	OpBEQ     = 241
+	OpBNE     = 0xF2
+	OpBRA     = 240
+	OpCLC     = 0x04
+	OpCMP_A   = 112
+	OpCMP_B   = 113
+	OpDEC_A   = 64
+	OpDEC_B   = 65
+	OpHALT    = 0
+	OpINC_A   = 48
+	OpINC_B   = 49
+	OpJMP     = 247
+	OpLD_A    = 16
+	OpLD_B    = 17
+	OpLSR     = 0xC2
+	OpSEC     = 0x03
+	OpSUB_A   = 0x60
+	OpSUB_B   = 0x61
+	OpTRAP    = 249
 
 	RegA = 0
 	RegB = 1
@@ -173,6 +174,14 @@ func (cpu *CPU) Step() bool {
 		operand := cpu.Fetch()
 		cpu.SetRegister(target, operand)
 		cpu.UpdateZero(operand)
+	case OpLSR:
+		operand := cpu.Fetch()
+		target = Target(operand)
+		shift := max(1, operand>>4)
+		value := cpu.GetRegister(target)
+		value >>= shift
+		cpu.SetRegister(target, value)
+		cpu.UpdateZero(value)
 	case OpSEC:
 		cpu.Carry = true
 	case OpSUB_A, OpSUB_B:

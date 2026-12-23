@@ -699,3 +699,43 @@ func TestAndMasksRegister(t *testing.T) {
 		t.Errorf("zero not cleared")
 	}
 }
+
+func TestLsrShiftsRegister(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0xFF,
+		r8.OpLSR, 0x10, // lsr a, 0x01
+		r8.OpLD_B, 0x80,
+		r8.OpLSR, 0x21, // lsr b, 0x02
+		r8.OpHALT,
+	})
+	cpu.Zero = true
+	cpu.Run()
+	if cpu.A != 0x7F {
+		t.Errorf("want A == 0x7F, got 0x%02X", cpu.A)
+	}
+	if cpu.B != 0x20 {
+		t.Errorf("want B == 0x20, got 0x%02X", cpu.B)
+	}
+	if cpu.Zero {
+		t.Errorf("zero not cleared")
+	}
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0x02,
+		r8.OpLSR, 0x00, // lsr a, 0x00
+		r8.OpLD_B, 0x80,
+		r8.OpLSR, 0xF1, // lsr b, 0x0F
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.A != 0x01 {
+		t.Errorf("want A == 0x01, got 0x%02X", cpu.A)
+	}
+	if cpu.B != 0x00 {
+		t.Errorf("want B == 0x00, got 0x%02X", cpu.B)
+	}
+	if !cpu.Zero {
+		t.Errorf("zero not set")
+	}
+}
