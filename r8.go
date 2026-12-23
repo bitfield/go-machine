@@ -28,6 +28,7 @@ const (
 	OpJMP     = 247
 	OpLD_A    = 16
 	OpLD_B    = 17
+	OpLD_R1R2 = 0x1E
 	OpLSR     = 0xC2
 	OpSEC     = 0x03
 	OpSUB_A   = 0x60
@@ -174,6 +175,12 @@ func (cpu *CPU) Step() bool {
 		operand := cpu.Fetch()
 		cpu.SetRegister(target, operand)
 		cpu.UpdateZero(operand)
+	case OpLD_R1R2:
+		operand := cpu.Fetch()
+		target = Target(operand)
+		value := cpu.GetRegister(operand >> 4)
+		cpu.SetRegister(target, value)
+		cpu.UpdateZero(value)
 	case OpLSR:
 		operand := cpu.Fetch()
 		target = Target(operand)

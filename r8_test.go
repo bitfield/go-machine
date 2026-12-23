@@ -207,6 +207,33 @@ func TestLdSetsZeroFlag(t *testing.T) {
 	}
 }
 
+func TestLdR1R2_LoadsRegisterFromRegister(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0xFF,
+		r8.OpLD_R1R2, 0x01, // ld b, a
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.B != 0xFF {
+		t.Errorf("want B == 0xFF, got 0x%02X", cpu.B)
+	}
+	cpu.LoadProgram([]byte{
+		r8.OpLD_B, 0x00,
+		r8.OpLD_A, 0x01, // Z=0
+		r8.OpLD_R1R2, 0x10, // ld a, b
+		r8.OpHALT,
+	})
+	cpu.Run()
+	if cpu.A != 0x00 {
+		t.Errorf("want A == 0x00, got 0x%02X", cpu.A)
+	}
+	if !cpu.Zero {
+		t.Error("zero not set")
+	}
+}
+
 func TestAddAddsToRegister(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
