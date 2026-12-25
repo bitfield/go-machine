@@ -28,6 +28,8 @@ const (
 	OpJMP     = 247
 	OpLD_A    = 16
 	OpLD_B    = 17
+	OpLD_NN_A = 0x20
+	OpLD_NN_B = 0x21
 	OpLD_R1R2 = 0x1E
 	OpLSR     = 0xC2
 	OpSEC     = 0x03
@@ -63,6 +65,13 @@ func (cpu *CPU) Fetch() byte {
 	value := cpu.Mem[cpu.PC]
 	cpu.PC++
 	return value
+}
+
+// Fetch16 returns the 16-bit value at PC, and double-increments PC.
+func (cpu *CPU) Fetch16() uint16 {
+	lo := cpu.Fetch()
+	hi := cpu.Fetch()
+	return binary.LittleEndian.Uint16([]byte{lo, hi})
 }
 
 // GetRegister returns the value in register `reg`.
@@ -167,14 +176,13 @@ func (cpu *CPU) Step() bool {
 		cpu.SetRegister(target, value)
 		cpu.UpdateZero(cpu.B)
 	case OpJMP:
-		addr_lo := cpu.Fetch()
-		addr_hi := cpu.Fetch()
-		addr := binary.LittleEndian.Uint16([]byte{addr_lo, addr_hi})
-		cpu.PC = addr
+		cpu.PC = cpu.Fetch16()
 	case OpLD_A, OpLD_B:
 		operand := cpu.Fetch()
 		cpu.SetRegister(target, operand)
 		cpu.UpdateZero(operand)
+	case OpLD_NN_A, OpLD_NN_B:
+		cpu.Mem[cpu.Fetch16()] = cpu.GetRegister(target)
 	case OpLD_R1R2:
 		operand := cpu.Fetch()
 		target = Target(operand)

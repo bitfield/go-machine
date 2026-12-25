@@ -234,6 +234,21 @@ func TestLdR1R2_LoadsRegisterFromRegister(t *testing.T) {
 	}
 }
 
+func TestStoreRegister_StoresRegisterToAddress(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0x88,
+		r8.OpLD_NN_A, 0xFF, 0xBF, // ld 0xBFFF, a
+		r8.OpLD_B, 0x42,
+		r8.OpLD_NN_B, 0xFE, 0xBF, // ld 0xBFFE, b
+		r8.OpHALT,
+	})
+	cpu.Run()
+	assertMem(t, cpu, 0xBFFF, 0x88)
+	assertMem(t, cpu, 0xBFFE, 0x42)
+}
+
 func TestAddAddsToRegister(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()
@@ -764,5 +779,12 @@ func TestLsrShiftsRegister(t *testing.T) {
 	}
 	if !cpu.Zero {
 		t.Errorf("zero not set")
+	}
+}
+
+func assertMem(t *testing.T, cpu *r8.CPU, addr uint16, value byte) {
+	t.Helper()
+	if cpu.Mem[addr] != value {
+		t.Errorf("want Mem[0x%04X] == 0x%02X, got 0x%02X", addr, value, cpu.Mem[addr])
 	}
 }
