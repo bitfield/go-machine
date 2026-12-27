@@ -782,6 +782,25 @@ func TestLsrShiftsRegister(t *testing.T) {
 	}
 }
 
+func TestPushStoresRegisterToAddressInSPAndDecrementsSP(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpLD_A, 0x42,
+		r8.OpPUSH_A,
+		r8.OpLD_B, 0x99,
+		r8.OpPUSH_B,
+		r8.OpHALT,
+	})
+	cpu.SP = 0x01FF
+	cpu.Run()
+	assertMem(t, cpu, 0x01FF, 0x42)
+	assertMem(t, cpu, 0x01FE, 0x99)
+	if cpu.SP != 0x01FD {
+		t.Errorf("want SP == 0x01FD, got 0x%04X", cpu.SP)
+	}
+}
+
 func assertMem(t *testing.T, cpu *r8.CPU, addr uint16, value byte) {
 	t.Helper()
 	if cpu.Mem[addr] != value {
