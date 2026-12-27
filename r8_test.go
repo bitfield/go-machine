@@ -801,6 +801,29 @@ func TestPushStoresRegisterToAddressInSPAndDecrementsSP(t *testing.T) {
 	}
 }
 
+func TestPopIncrementsSPAndLoadsRegisterFromAddressInSP(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpPOP_A,
+		r8.OpPOP_B,
+		r8.OpHALT,
+	})
+	cpu.Mem[0x01FF] = 0x42
+	cpu.Mem[0x01FE] = 0x99
+	cpu.SP = 0x01FD
+	cpu.Run()
+	if cpu.A != 0x99 {
+		t.Errorf("want A == 0x99, got 0x%02X", cpu.A)
+	}
+	if cpu.B != 0x42 {
+		t.Errorf("want B == 0x42, got 0x%02X", cpu.B)
+	}
+	if cpu.SP != 0x01FF {
+		t.Errorf("want SP == 0x01FF, got 0x%04X", cpu.SP)
+	}
+}
+
 func assertMem(t *testing.T, cpu *r8.CPU, addr uint16, value byte) {
 	t.Helper()
 	if cpu.Mem[addr] != value {

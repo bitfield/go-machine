@@ -32,6 +32,8 @@ const (
 	OpLD_NN_B = 0x21
 	OpLD_R1R2 = 0x1E
 	OpLSR     = 0xC2
+	OpPOP_A   = 0xE0
+	OpPOP_B   = 0xE1
 	OpPUSH_A  = 0xD0
 	OpPUSH_B  = 0xD1
 	OpSEC     = 0x03
@@ -200,6 +202,9 @@ func (cpu *CPU) Step() bool {
 		value >>= shift
 		cpu.SetRegister(target, value)
 		cpu.UpdateZero(value)
+	case OpPOP_A, OpPOP_B:
+		cpu.SP++
+		cpu.SetRegister(target, cpu.Mem[cpu.SP])
 	case OpPUSH_A, OpPUSH_B:
 		cpu.Mem[cpu.SP] = cpu.GetRegister(target)
 		cpu.SP--
