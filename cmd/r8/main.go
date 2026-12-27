@@ -20,11 +20,12 @@ func main() {
 		os.Exit(1)
 	}
 	cpu := r8.NewCPU()
+	cpu.SP = 0xBFFF
 	cpu.LoadProgram(program)
-	fmt.Println("  PC  A  B ZC NEXT")
+	fmt.Println("  PC  A  B   SP ZC NEXT")
 	var cmd string
 	for {
-		fmt.Printf("%04X %02X %02X %d%d   %02X >", cpu.PC, cpu.A, cpu.B, r8.Bit(cpu.Zero), r8.Bit(cpu.Carry), cpu.Mem[cpu.PC])
+		fmt.Printf("%04X %02X %02X %04X %d%d   %02X >", cpu.PC, cpu.A, cpu.B, cpu.SP, r8.Bit(cpu.Zero), r8.Bit(cpu.Carry), cpu.Mem[cpu.PC])
 		fmt.Scanln(&cmd)
 		if cmd == "g" {
 			cpu.Run()
