@@ -447,6 +447,26 @@ func TestJmpJumpsToSpecifiedAddress(t *testing.T) {
 	}
 }
 
+func TestCallPushesPCAndJumpsToAddress(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpCALL, 0x04, 0x01,
+		r8.OpHALT,
+		r8.OpHALT,
+	})
+	cpu.SP = 0x01FF
+	cpu.Run()
+	if cpu.PC != 0x0105 {
+		t.Errorf("want PC == 0x0105, got 0x%04X", cpu.PC)
+	}
+	assertMem(t, cpu, 0x01FF, 0x01)
+	assertMem(t, cpu, 0x01FE, 0x03)
+	if cpu.SP != 0x01FD {
+		t.Errorf("want SP == 0x01FD, got 0x%04X", cpu.SP)
+	}
+}
+
 func TestBraAlwaysBranches(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()

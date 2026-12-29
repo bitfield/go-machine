@@ -17,6 +17,7 @@ const (
 	OpBEQ     = 241
 	OpBNE     = 0xF2
 	OpBRA     = 240
+	OpCALL    = 0xF8
 	OpCLC     = 0x04
 	OpCMP_A   = 112
 	OpCMP_B   = 113
@@ -97,6 +98,12 @@ func (cpu *CPU) LoadProgram(program []byte) {
 	cpu.PC = 256
 }
 
+// Push stores the given value in memory at SP, and decrements SP.
+func (cpu *CPU) Push(value byte) {
+	cpu.Mem[cpu.SP] = value
+	cpu.SP--
+}
+
 // Run runs the CPU until halted.
 func (cpu *CPU) Run() {
 	for cpu.Step() {
@@ -159,6 +166,13 @@ func (cpu *CPU) Step() bool {
 	case OpBRA:
 		displacement := cpu.Fetch()
 		cpu.Branch(displacement)
+	case OpCALL:
+		addr := cpu.Fetch16()
+		ret_hi := byte(cpu.PC >> 8)
+		ret_lo := byte(cpu.PC)
+		cpu.Push(ret_hi)
+		cpu.Push(ret_lo)
+		cpu.PC = addr
 	case OpCLC:
 		cpu.Carry = false
 	case OpCMP_A, OpCMP_B:
@@ -206,8 +220,7 @@ func (cpu *CPU) Step() bool {
 		cpu.SP++
 		cpu.SetRegister(target, cpu.Mem[cpu.SP])
 	case OpPUSH_A, OpPUSH_B:
-		cpu.Mem[cpu.SP] = cpu.GetRegister(target)
-		cpu.SP--
+		cpu.Push(cpu.GetRegister(target))
 	case OpSEC:
 		cpu.Carry = true
 	case OpSUB_A, OpSUB_B:
