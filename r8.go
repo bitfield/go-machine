@@ -37,6 +37,7 @@ const (
 	OpPOP_B   = 0xE1
 	OpPUSH_A  = 0xD0
 	OpPUSH_B  = 0xD1
+	OpRET     = 0x07
 	OpSEC     = 0x03
 	OpSUB_A   = 0x60
 	OpSUB_B   = 0x61
@@ -96,6 +97,12 @@ func (cpu *CPU) GetRegister(reg byte) byte {
 func (cpu *CPU) LoadProgram(program []byte) {
 	copy(cpu.Mem[256:], program)
 	cpu.PC = 256
+}
+
+// Pop increments SP and returns the value in memory at SP.
+func (cpu *CPU) Pop() byte {
+	cpu.SP++
+	return cpu.Mem[cpu.SP]
 }
 
 // Push stores the given value in memory at SP, and decrements SP.
@@ -217,10 +224,13 @@ func (cpu *CPU) Step() bool {
 		cpu.SetRegister(target, value)
 		cpu.UpdateZero(value)
 	case OpPOP_A, OpPOP_B:
-		cpu.SP++
-		cpu.SetRegister(target, cpu.Mem[cpu.SP])
+		cpu.SetRegister(target, cpu.Pop())
 	case OpPUSH_A, OpPUSH_B:
 		cpu.Push(cpu.GetRegister(target))
+	case OpRET:
+		ret_lo := cpu.Pop()
+		ret_hi := cpu.Pop()
+		cpu.PC = binary.LittleEndian.Uint16([]byte{ret_lo, ret_hi})
 	case OpSEC:
 		cpu.Carry = true
 	case OpSUB_A, OpSUB_B:
