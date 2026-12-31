@@ -885,6 +885,53 @@ func TestPopIncrementsSPAndLoadsRegisterFromAddressInSP(t *testing.T) {
 	}
 }
 
+func TestPopPS_RestoresFlagStateFromStack(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpPOP_PS,
+		r8.OpPOP_PS,
+		r8.OpPOP_PS,
+		r8.OpPOP_PS,
+	})
+	cpu.SP = 0x01FB
+	cpu.Mem[0x01FF] = 0x00
+	cpu.Mem[0x01FE] = 0x01
+	cpu.Mem[0x01FD] = 0x02
+	cpu.Mem[0x01FC] = 0x03
+	cpu.Step() // PS=0x03
+	if !cpu.Zero {
+		t.Errorf("zero not set")
+	}
+	if !cpu.Carry {
+		t.Errorf("carry not set")
+	}
+	cpu.Step() // PS=0x02
+	if !cpu.Zero {
+		t.Errorf("zero not set")
+	}
+	if cpu.Carry {
+		t.Errorf("carry not cleared")
+	}
+	cpu.Step() // PS=0x01
+	if cpu.Zero {
+		t.Errorf("zero not cleared")
+	}
+	if !cpu.Carry {
+		t.Errorf("carry not set")
+	}
+	cpu.Step() // PS=0x00
+	if cpu.Zero {
+		t.Errorf("zero not cleared")
+	}
+	if cpu.Carry {
+		t.Errorf("carry not cleared")
+	}
+	if cpu.SP != 0x01FF {
+		t.Errorf("want SP == 0x01FF, got 0x%04X", cpu.SP)
+	}
+}
+
 func assertMem(t *testing.T, cpu *r8.CPU, addr uint16, value byte) {
 	t.Helper()
 	if cpu.Mem[addr] != value {
