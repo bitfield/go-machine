@@ -841,6 +841,27 @@ func TestPushStoresRegisterToAddressInSPAndDecrementsSP(t *testing.T) {
 	}
 }
 
+func TestPushPS_StoresFlagStateOnStack(t *testing.T) {
+	t.Parallel()
+	cpu := r8.NewCPU()
+	cpu.LoadProgram([]byte{
+		r8.OpPUSH_PS,           // Z=0, C=0
+		r8.OpSEC, r8.OpPUSH_PS, // Z=0, C=1
+		r8.OpLD_A, 0x00, r8.OpPUSH_PS, // Z=1, C=1
+		r8.OpCLC, r8.OpPUSH_PS, // Z=1, C=0
+		r8.OpHALT,
+	})
+	cpu.SP = 0x01FF
+	cpu.Run()
+	assertMem(t, cpu, 0x01FF, 0x00)
+	assertMem(t, cpu, 0x01FE, 0x01)
+	assertMem(t, cpu, 0x01FD, 0x03)
+	assertMem(t, cpu, 0x01FC, 0x02)
+	if cpu.SP != 0x01FB {
+		t.Errorf("want SP == 0x01FB, got 0x%04X", cpu.SP)
+	}
+}
+
 func TestPopIncrementsSPAndLoadsRegisterFromAddressInSP(t *testing.T) {
 	t.Parallel()
 	cpu := r8.NewCPU()

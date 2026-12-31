@@ -37,6 +37,7 @@ const (
 	OpPOP_B   = 0xE1
 	OpPUSH_A  = 0xD0
 	OpPUSH_B  = 0xD1
+	OpPUSH_PS = 0xDC
 	OpRET     = 0x07
 	OpSEC     = 0x03
 	OpSUB_A   = 0x60
@@ -227,6 +228,9 @@ func (cpu *CPU) Step() bool {
 		cpu.SetRegister(target, cpu.Pop())
 	case OpPUSH_A, OpPUSH_B:
 		cpu.Push(cpu.GetRegister(target))
+	case OpPUSH_PS:
+		value := Bit(cpu.Zero) << 1 | Bit(cpu.Carry)
+		cpu.Push(value)
 	case OpRET:
 		ret_lo := cpu.Pop()
 		ret_hi := cpu.Pop()
